@@ -1,0 +1,17 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BBO ONLINE</title><link rel="icon" href="logo.png"><link rel="stylesheet" href="style.css"></head><body>
+<header><img class="logo" src="logo.png" alt="BBO ONLINE"><input id="q" type="search" placeholder="চ্যানেল খুঁজুন..."><button id="favs" aria-label="Favorites">★</button><a class="btn red" href="admin.html">Admin</a></header>
+<div class="news top"><b>ব্রেকিং নিউজ</b><div class="tick"><div></div></div></div>
+<div class="row"><div class="brand">BBO<br><i>● Live</i></div><nav id="cats"></nav></div>
+<div class="row main"><aside id="side"></aside>
+<div id="player"><video id="v" playsinline autoplay muted></video>
+<span class="mark"><img src="logo.png" alt="BBO ONLINE"></span><span class="live">● Live</span><p id="msg"></p>
+<div class="bottom"><div class="news" id="vt"><b>BREAKING<br>NEWS</b><div class="tick"><div></div></div></div>
+<div class="ctl"><button id="pp" aria-label="Play or pause">⏯</button><button id="mute" aria-label="Mute">🔊</button><input id="vol" type="range" max="1" step=".05" value="1" aria-label="Volume"><button id="edge">LIVE</button><select id="ql" aria-label="Quality"></select><button id="cc" hidden>CC</button><button id="fs" aria-label="Fullscreen">⛶</button></div></div></div></div>
+<section class="now"><img class="logo" src="logo.png" alt=""><div><h1 id="title">BBO ONLINE</h1><small id="tag"></small></div><button class="btn" id="like">♡ লাইক</button></section>
+<section><div class="head"><h2>সব চ্যানেল</h2><button class="btn" id="all">আরও দেখুন</button></div><div id="grid"></div></section>
+<section id="prayer"><div class="head"><h2>নামাজের সময়</h2><button class="btn red" id="enable">আজান চালু করুন</button></div>
+<p id="next"></p><div id="times"></div>
+<div class="head"><select id="district" aria-label="District"></select><button class="btn" id="gps">আমার লোকেশন</button></div></section>
+<dialog id="az"><h2>🕌 আজানের সময় হয়েছে</h2><p id="azname"></p><button class="btn red" id="stop">আজান বন্ধ করুন</button></dialog>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script><script type="module" src="app.js"></script></body></html>
