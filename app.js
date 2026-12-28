@@ -73,6 +73,7 @@ document.addEventListener('click',e=>{
 });
 $('#grid').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('.card'))e.target.click()};
 $('#q').oninput=render;
+$('#searchBtn').onclick=()=>{render();$('#q').focus()};
 $('#like').onclick=()=>fav(cur?.id);
 $('#all').onclick=()=>{$('#q').value='';pick('')};
 $('#pp').onclick=()=>v.paused?v.play():v.pause();

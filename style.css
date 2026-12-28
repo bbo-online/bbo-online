@@ -22,3 +22,58 @@ dialog{margin:auto;background:#06251c;color:#fff;border:2px solid #e7c75a;border
 
 /* Clean compact Bangladesh clock; the top breaking-news strip is removed. */
 .top-clock{display:flex;justify-content:flex-end;margin:6px 0 8px}.top-clock .clockbox{width:auto;min-width:112px;border:1px solid #d9001b;border-radius:9px;padding:4px 8px}.top-clock .date-window{max-width:180px}
+
+
+/* Reference layout: compact broadcast header and 16:9 player */
+header{gap:12px;padding:4px 2px 8px;align-items:center}
+header>.logo{width:150px;max-width:21%;object-fit:contain}
+.search-wrap{display:flex;align-items:center;flex:1;min-width:0;height:54px;border:2px solid #126cff;border-radius:32px;background:#030a2b;overflow:hidden;box-shadow:0 0 8px #064dff55}
+.search-icon{font-size:30px;line-height:1;padding:0 12px;color:#fff;transform:rotate(-20deg)}
+#q{flex:1;min-width:0;height:100%;border:0;border-radius:0;background:transparent;padding:8px 4px;font-size:15px;outline:none}
+#searchBtn{height:100%;width:62px;flex:none;border:0;border-left:2px solid #176cff;border-radius:0 28px 28px 0;background:linear-gradient(135deg,#0647d9,#075cff);font-size:32px;padding:0;color:#fff}
+.menu-btn{height:54px;min-width:52px;border:2px solid #245bff;border-radius:14px;background:#030a2b;font-size:30px}
+.main{display:block;margin:8px 0 0}
+#player{width:100%;aspect-ratio:16/9;min-height:0;height:auto;display:block;border:3px solid #168cff;border-right-color:#ff2038;border-radius:18px;box-shadow:0 0 14px #1677ff,5px 0 15px #ff1735}
+#player video{inset:0;width:100%;height:100%;object-fit:contain}
+#player .bottom{position:absolute;left:0;right:0;bottom:0;margin:0;width:100%;z-index:4}
+#player .news{height:clamp(38px,7vw,54px);border-width:1px 0 2px;display:flex;align-items:stretch}
+#player .news b{font-size:clamp(11px,2vw,17px);padding:5px 12px;min-width:105px}
+#player .tick{flex:1}
+#player .tick span{font-size:clamp(13px,2.1vw,22px);line-height:1.2;padding:0 34px 0 12px;color:#090909;font-weight:700}
+#player .tick{background:#fff}
+#player .clockbox{width:clamp(112px,20%,220px);min-width:0;flex:none;background:linear-gradient(110deg,#f20b24,#b90019);border-left:4px solid #ffdf18;border-radius:0;color:#fff;padding:3px 5px}
+#player .clockbox strong{font-size:clamp(13px,2vw,22px);line-height:1.25}
+#player .date-window div{font-size:clamp(9px,1.25vw,14px);line-height:1.25}
+#player .ctl{height:clamp(38px,5vw,54px);padding:3px 12px;background:#050505;gap:8px}
+#player .ctl button{font-size:clamp(15px,2vw,23px)}
+#player #vol{accent-color:#ed1028}
+#player #msg{z-index:3}
+.now{margin-top:10px;padding:8px 10px;border:2px solid #174bd8;border-radius:16px;gap:12px}
+.now .logo{width:68px;height:68px;object-fit:contain;border-radius:0}
+.now h1{font-size:clamp(19px,3vw,30px)}
+.now small{font-size:clamp(14px,2vw,20px)}
+#like{font-size:clamp(14px,2vw,20px);padding:10px 16px;border:2px solid #075dff;border-radius:16px}
+@media(max-width:600px){
+ body{padding:8px;max-width:none}
+ header{gap:8px;padding:4px 0 8px}
+ header>.logo{width:112px;max-width:24%}
+ .search-wrap{height:48px}
+ .search-icon{font-size:25px;padding:0 7px}
+ #q{font-size:13px;padding:6px 2px}
+ #q::placeholder{font-size:12px}
+ #searchBtn{width:44px;font-size:27px}
+ .menu-btn{height:48px;min-width:44px;font-size:27px;padding:3px 7px}
+ #player{aspect-ratio:16/9;min-height:0;border-radius:15px}
+ #player .news{height:38px}
+ #player .news b{min-width:76px;padding:4px 6px;font-size:10px}
+ #player .tick span{font-size:12px;padding-left:8px}
+ #player .clockbox{width:105px;padding:2px 3px}
+ #player .clockbox strong{font-size:13px}
+ #player .date-window div{font-size:9px}
+ #player .ctl{height:38px;padding:2px 5px;gap:2px}
+ #player .ctl button{font-size:14px;padding:3px}
+ #player .ctl select{font-size:11px;max-width:55px;padding:3px}
+ .now{gap:8px;padding:7px}
+ .now .logo{width:56px;height:56px}
+ #like{padding:7px 9px;font-size:13px}
+}
