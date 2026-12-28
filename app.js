@@ -19,8 +19,12 @@ async function data(){
 }
 function ticker(){
  for(const box of document.querySelectorAll('.news')){
-  box.hidden=!S.ticker||!heads.length; if(box.hidden) continue;
-  const t=box.querySelector('.tick>div'), one=heads.map(h=>`<span>▶ ${esc(h.text)}</span>`).join('');
+  const t=box.querySelector('.tick>div'),label=box.querySelector('b');
+  box.hidden=!heads.length;
+  if(label)label.hidden=!S.ticker;
+  if(t?.parentElement)t.parentElement.hidden=!S.ticker;
+  if(!S.ticker||!heads.length)continue;
+  const one=heads.map(h=>`<span>▶ ${esc(h.text)}</span>`).join('');
   t.innerHTML=one; const n=Math.ceil(box.clientWidth/(t.scrollWidth||1))+1, half=one.repeat(n);
   t.innerHTML=half+half; t.style.animationDuration=t.scrollWidth/2/(S.speed||60)+'s';
  }
@@ -33,13 +37,21 @@ function render(){
  document.querySelectorAll('[data-cat]').forEach(b=>b.classList.toggle('on',b.dataset.cat===cat));
 }
 function play(c){
- cur=c;hls?.destroy();hls=null;$('#title').textContent=c.name;$('#msg').textContent='';$('#ql').innerHTML='<option value="-1">Auto</option>';
+ cur=c;hls?.destroy();hls=null;v.pause();v.removeAttribute('src');v.load();
+ $('#title').textContent=c.name;$('#msg').textContent='';$('#ql').innerHTML='<option value="-1">Auto</option>';
+ const url=String(c.url||'').trim(),isHls=/\.m3u8(?:$|[?#])/i.test(url);
  const start=()=>v.play().catch(()=>$('#msg').textContent='চালাতে ⏯ চাপুন');
- if(window.Hls?.isSupported()){
-  hls=new Hls();hls.loadSource(c.url);hls.attachMedia(v);
+ if(!url){$('#msg').textContent='ভিডিও লিংক দেওয়া নেই';render();return}
+ if(isHls&&window.Hls?.isSupported()){
+  hls=new Hls();hls.loadSource(url);hls.attachMedia(v);
   hls.on(Hls.Events.MANIFEST_PARSED,()=>{hls.levels.forEach((l,i)=>$('#ql').add(new Option(l.height?l.height+'p':'Level '+(i+1),i)));start()});
-  hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)$('#msg').textContent='এই স্ট্রিম চালানো যাচ্ছে না'});
- }else{v.src=c.url;start()}
+  hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)$('#msg').textContent='এই HLS স্ট্রিম চালানো যাচ্ছে না'});
+ }else if(isHls&&v.canPlayType('application/vnd.apple.mpegurl')){
+  v.src=url;v.load();start();
+ }else{
+  v.src=url;v.load();start();
+  if(isHls&&!v.canPlayType('application/vnd.apple.mpegurl'))$('#msg').textContent='এই ব্রাউজারে HLS চালানো সমর্থিত নয়';
+ }
  render();
 }
 const fav=id=>{if(id==null)return;favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];save('favs',favs);render()};
@@ -116,6 +128,16 @@ $('#district').innerHTML=Object.keys(D).map(n=>`<option>${n}</option>`).join('')
 $('#district').value=Object.keys(D).find(n=>String(D[n])===String(place))||'আমার লোকেশন';
 $('#district').onchange=e=>{place=D[e.target.value];save('place',place);tick()};
 $('#gps').onclick=()=>navigator.geolocation.getCurrentPosition(p=>{place=[p.coords.latitude,p.coords.longitude];save('place',place);$('#district').value='আমার লোকেশন';tick()},()=>alert('লোকেশন পাওয়া যায়নি'));
+
+let lastShownDate='';
+function updateBangladeshClock(){
+ const now=new Date();
+ const time=new Intl.DateTimeFormat('bn-BD',{timeZone:'Asia/Dhaka',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(now);
+ const date=new Intl.DateTimeFormat('bn-BD',{timeZone:'Asia/Dhaka',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+ $('#bdtime').textContent=time;
+ if(date!==lastShownDate){$('#bddate').innerHTML=`<span>${esc(date)}</span><span>${esc(date)}</span>`;lastShownDate=date;}
+}
+updateBangladeshClock();setInterval(updateBangladeshClock,1000);
 
 try{await data()}catch{$('#msg').textContent='ইন্টারনেট বা Supabase সংযোগ পরীক্ষা করুন'}
 document.title=S.siteName||'BBO ONLINE';$('#tag').textContent=S.tagline;

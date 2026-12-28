@@ -5,7 +5,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 if(!U){$('#err').textContent='First add your Supabase URL and key to config.js';throw 0}
 const db=createClient(U,K);
 const F={
- channels:[['name','Channel name'],['country','Country'],['category','Category','select'],['url','HLS URL (https .m3u8)','url'],['logo','Logo','file','image/*'],['enabled','Enabled','checkbox']],
+ channels:[['name','Channel / Video name'],['country','Country'],['category','Category','select'],['url','Video URL (MP4 / M3U8 / direct media URL)','url'],['videoFile','Upload MP4 from phone (optional)','file','video/mp4'],['logo','Logo','file','image/*'],['enabled','Enabled','checkbox']],
  headlines:[['text','Headline'],['sort','Order','number']],
  categories:[['name','Name'],['slug','Short code (english, no spaces)'],['sort','Order','number']]};
 const SF={
@@ -26,15 +26,18 @@ async function read(form,fields,old){
   if(type==='checkbox') out[k]=el.checked;
   else if(type==='number') out[k]=+el.value;
   else if(type==='file'){const f=el.files[0];if(!f)continue;
+   if(k==='videoFile'&&(f.type!=='video/mp4'&&!/\.mp4$/i.test(f.name)))throw new Error('শুধু MP4 ভিডিও আপলোড করুন');
+   if(k==='videoFile'&&f.size>50*1024*1024)throw new Error('MP4 ফাইল ৫০ MB-এর কম হতে হবে');
    const path=Date.now()+'-'+f.name.replace(/[^\w.]/g,'_');
    const {error}=await db.storage.from('media').upload(path,f);if(error)throw error;
-   out[k]=db.storage.from('media').getPublicUrl(path).data.publicUrl}
+   const publicUrl=db.storage.from('media').getPublicUrl(path).data.publicUrl;
+   if(k==='videoFile')out.url=publicUrl;else out[k]=publicUrl}
   else out[k]=el.value.trim();
  } return out;
 }
 function form(fields,val,done){
  const f=document.createElement('form');
- f.innerHTML=fields.map(x=>field(x,val[x[0]])).join('')+'<button class="red">Save</button>';
+ f.innerHTML=fields.map(x=>field(x,val[x[0]])).join('')+(fields===F.channels?'<small>MP4 আপলোড অথবা URL দিন। M3U8, MP4 ও সরাসরি ভিডিও URL সমর্থিত। MP4 ফাইল ৫০ MB-এর কম রাখুন।</small>':'')+'<button class="red">Save</button>';
  f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;
   try{const {error}=await done(await read(f,fields,val));if(error)throw error;b.textContent='Saved ✓'}catch(x){alert(x.message)}
   b.disabled=false};

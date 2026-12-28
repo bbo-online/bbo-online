@@ -30,7 +30,8 @@ All files sit in one folder (no subfolders, no build step).
 3. Save and Deploy. Your site is https://PROJECT.pages.dev, admin is /admin.html.
 
 ## 4. First use
-1. Admin → Channels → add your authorised https .m3u8 links.
+1. Admin → Channels → add a channel/video name and either a direct video URL or an authorised https .m3u8 URL. MP4, M3U8/HLS and directly playable media URLs are supported.
+2. To upload from your phone, choose an MP4 file in the optional “Upload MP4” field. Uploads are limited here to 50 MB; Supabase Free storage and bandwidth are limited, so this is not unlimited video hosting.
 2. Admin → Azan → upload a full Azan MP3 (none is included).
 3. On the website tap **আজান চালু করুন** each time you open it.
 
