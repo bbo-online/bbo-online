@@ -60,12 +60,13 @@ const bn={'':'🏠 হোম',live:'📺 লাইভ টিভি',bangladesh:'
 function menus(){
  const keys=['','live',...(cats.length?cats.map(c=>c.slug):Object.keys(bn).slice(2))];
  const label=k=>bn[k]||esc(cats.find(c=>c.slug===k)?.name||k);
- $('#cats').innerHTML=keys.map(k=>`<button data-cat="${esc(k)}">${label(k)}</button>`).join('');
- $('#side').innerHTML=['','live','movies','sports','series','music','events'].map(k=>`<button data-cat="${k}">${label(k)}</button>`).join('')+'<button id="set">⚙️ সেটিংস</button>';
- $('#set').onclick=()=>$('#prayer').scrollIntoView();
+ $('#menuCats').innerHTML=keys.map(k=>`<button data-cat="${esc(k)}">${label(k)}</button>`).join('');
 }
+const menuBtn=$('#menuBtn'), mainMenu=$('#mainMenu');
+menuBtn.onclick=()=>{const open=mainMenu.hidden;mainMenu.hidden=!open;menuBtn.setAttribute('aria-expanded',String(open));};
 document.addEventListener('click',e=>{
- const b=e.target.closest('[data-cat]'); if(b) return pick(b.dataset.cat);
+ if(!e.target.closest('.menu-wrap')){mainMenu.hidden=true;menuBtn.setAttribute('aria-expanded','false')}
+ const b=e.target.closest('[data-cat]'); if(b){pick(b.dataset.cat);mainMenu.hidden=true;menuBtn.setAttribute('aria-expanded','false');return;}
  const card=e.target.closest('.card'); if(!card) return;
  const c=channels.find(x=>x.id==card.dataset.id);
  if(e.target.closest('button')) fav(c.id); else {play(c);$('#player').scrollIntoView({block:'center'})}
@@ -143,4 +144,6 @@ try{await data()}catch{$('#msg').textContent='ইন্টারনেট বা
 document.title=S.siteName||'BBO ONLINE';$('#tag').textContent=S.tagline;
 if(S.logo) document.querySelectorAll('img[src="logo.png"]').forEach(i=>i.src=S.logo);
 menus();ticker();render();if(channels[0])play(channels[0]);tick();setInterval(tick,1000);
+// Refresh public channel and headline data periodically; AI generation requires a separately configured secure server function.
+setInterval(async()=>{try{await data();ticker();render();}catch(e){console.warn('Background refresh failed',e)}},60000);
 addEventListener('resize',ticker);

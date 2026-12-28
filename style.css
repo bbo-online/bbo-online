@@ -16,3 +16,6 @@ dialog{margin:auto;background:#06251c;color:#fff;border:2px solid #e7c75a;border
 @media(prefers-reduced-motion:reduce){.tick>div{animation-duration:120s!important}}
 
 @media(max-width:420px){.clockbox{width:94px}.clockbox strong{font-size:14px}.news b{padding:5px 7px;font-size:10px}.tick span{font-size:12px}}
+
+/* Header three-dot menu */
+.menu-wrap{position:relative;flex:none}.menu-btn{font-size:25px;line-height:1;min-width:42px;padding:5px 10px;border-radius:12px}.menu-panel{position:absolute;z-index:50;right:0;top:calc(100% + 7px);width:min(290px,86vw);max-height:70vh;overflow:auto;padding:12px;background:#07143b;border:1px solid #2879ff;border-radius:13px;box-shadow:0 12px 35px #000b}.menu-panel strong{display:block;margin-bottom:8px;color:#ffe45c}.menu-panel #menuCats{display:grid;grid-template-columns:1fr 1fr;gap:6px}.menu-panel #menuCats button{text-align:left;font-size:12px;padding:8px 6px}.menu-panel .admin-entry{display:block;margin-top:10px;padding:10px;border-radius:9px;text-decoration:none;color:#fff;background:linear-gradient(#ed1933,#a90018);font-weight:700;text-align:center}header{position:relative;z-index:20}#player{min-height:240px}
