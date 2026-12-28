@@ -8,7 +8,7 @@ const save=(k,x)=>{try{localStorage[k]=JSON.stringify(x)}catch{}};
 let S={tagline:'সবার জন্য, সবসময়',ticker:true,speed:60,azan:true,volume:.8,method:'Karachi',madhab:'Hanafi'};
 let channels=[{id:0,name:'TEST STREAM (placeholder)',category:'international',url:'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'}];
 let heads=[{text:'ডেমো মোড: config.js এ Supabase যুক্ত করুন'}],cats=[];
-let cat='',onlyFav=false,cur,hls,favs=load('favs',[]);
+let cat='',cur,hls,favs=load('favs',[]);
 
 async function data(){
  if(!U) return;
@@ -31,7 +31,7 @@ function ticker(){
 }
 function render(){
  const q=$('#q').value.toLowerCase();
- const list=channels.filter(c=>(!cat||cat==='live'||c.category===cat)&&(!onlyFav||favs.includes(c.id))&&`${c.name} ${c.country||''}`.toLowerCase().includes(q));
+ const list=channels.filter(c=>(!cat||cat==='live'||c.category===cat)&&`${c.name} ${c.country||''}`.toLowerCase().includes(q));
  $('#grid').innerHTML=list.map(c=>`<article class="card ${c.id===cur?.id?'on':''}" data-id="${c.id}" tabindex="0"><em>● LIVE</em><img src="${esc(c.logo||'logo.png')}" alt="" loading="lazy"><div><span>${esc(c.name)}</span><button aria-label="Favorite">${favs.includes(c.id)?'♥':'♡'}</button></div></article>`).join('')||'<p>কোনো চ্যানেল পাওয়া যায়নি</p>';
  $('#like').textContent=(favs.includes(cur?.id)?'♥':'♡')+' লাইক';
  document.querySelectorAll('[data-cat]').forEach(b=>b.classList.toggle('on',b.dataset.cat===cat));
@@ -55,7 +55,7 @@ function play(c){
  render();
 }
 const fav=id=>{if(id==null)return;favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];save('favs',favs);render()};
-const pick=k=>{cat=k;onlyFav=false;render()};
+const pick=k=>{cat=k;render()};
 const bn={'':'🏠 হোম',live:'📺 লাইভ টিভি',bangladesh:'🇧🇩 বাংলা',news:'📰 খবর',sports:'🏆 খেলা',movies:'🎬 সিনেমা',entertainment:'🎭 বিনোদন',islamic:'⭐ ধর্মীয়',music:'🎵 মিউজিক',kids:'🧸 কিডস',international:'🌍 আন্তর্জাতিক',series:'🎞 সিরিজ',events:'📅 লাইভ ইভেন্ট'};
 function menus(){
  const keys=['','live',...(cats.length?cats.map(c=>c.slug):Object.keys(bn).slice(2))];
@@ -73,7 +73,6 @@ document.addEventListener('click',e=>{
 });
 $('#grid').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('.card'))e.target.click()};
 $('#q').oninput=render;
-$('#favs').onclick=()=>{onlyFav=!onlyFav;cat='';$('#favs').classList.toggle('on',onlyFav);render()};
 $('#like').onclick=()=>fav(cur?.id);
 $('#all').onclick=()=>{$('#q').value='';pick('')};
 $('#pp').onclick=()=>v.paused?v.play():v.pause();
