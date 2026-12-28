@@ -48,3 +48,15 @@ All files sit in one folder (no subfolders, no build step).
 - Compare prayer times with your local mosque.
 - Free Supabase projects pause after about a week without activity; restore from the dashboard.
 - The test stream shows only until config.js is filled in.
+
+## 7. AI headline automation (new)
+The AI news feature is an optional secure server function. It does NOT run in `app.js` and the OpenAI key must never be placed in `config.js`.
+
+1. In Supabase SQL Editor, run the original `supabase.sql` first if this is a new project.
+2. Run the schema part of `ai-news-setup.sql`. Before running its final scheduler section, replace `YOUR_PROJECT_REF` and the cron secret placeholders with your own values. Use the same long random value for `BBO_CRON_SECRET` in the Edge Function secrets and in Vault. Do not run the placeholder lines unchanged.
+3. In Supabase → Edge Functions, create a function named `ai-news` and paste `supabase/functions/ai-news/index.ts`. Set secrets: `OPENAI_API_KEY`, `BBO_CRON_SECRET`, and optionally `OPENAI_MODEL` (default: `gpt-6.3-astra`). Supabase provides `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions.
+4. Deploy the function. Keep `verify_jwt = false` for this function because it authenticates the scheduled call using the private `x-cron-secret` header instead.
+5. In `ai-news-setup.sql`, replace the project URL and cron secret placeholders, then run the Vault + `cron.schedule` section once. It calls the function every 15 minutes.
+6. In Admin → headlines, review rows marked `pending`; change Status to `published` to approve or `rejected` to discard. Public visitors only see `published` headlines.
+
+The first version uses BBC বাংলা, DW বাংলা and VOA বাংলা RSS endpoints. RSS availability/format can change. Automatic publishing requires at least two distinct source domains and AI confidence of 0.85; otherwise the headline waits for Admin review. This is a cautious corroboration rule, not a guarantee of truth. Check original source links before approving sensitive or breaking claims. OpenAI API usage may incur charges; set a usage limit in your API billing dashboard.

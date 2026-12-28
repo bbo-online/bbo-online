@@ -13,7 +13,7 @@ let cat='',cur,hls,favs=load('favs',[]);
 async function data(){
  if(!U) return;
  const db=createClient(U,K);
- const [c,h,g,s]=await Promise.all([db.from('channels').select().eq('enabled',true).order('id'),db.from('headlines').select().order('sort'),db.from('categories').select().order('sort'),db.from('settings').select().single()]);
+ const [c,h,g,s]=await Promise.all([db.from('channels').select().eq('enabled',true).order('id'),db.from('headlines').select().eq('status','published').order('sort'),db.from('categories').select().order('sort'),db.from('settings').select().single()]);
  if(c.error){$('#msg').textContent='ডেটা লোড হয়নি: '+c.error.message;return}
  channels=c.data;heads=h.data||[];cats=g.data||[];S={...S,...s.data?.data};
 }
@@ -144,6 +144,6 @@ try{await data()}catch{$('#msg').textContent='ইন্টারনেট বা
 document.title=S.siteName||'BBO ONLINE';$('#tag').textContent=S.tagline;
 if(S.logo) document.querySelectorAll('img[src="logo.png"]').forEach(i=>i.src=S.logo);
 menus();ticker();render();if(channels[0])play(channels[0]);tick();setInterval(tick,1000);
-// Refresh public channel and headline data periodically; AI generation requires a separately configured secure server function.
+// Refresh public channel and published AI/manual headlines periodically.
 setInterval(async()=>{try{await data();ticker();render();}catch(e){console.warn('Background refresh failed',e)}},60000);
 addEventListener('resize',ticker);

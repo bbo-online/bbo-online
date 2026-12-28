@@ -6,7 +6,7 @@ if(!U){$('#err').textContent='First add your Supabase URL and key to config.js';
 const db=createClient(U,K);
 const F={
  channels:[['name','Channel / Video name'],['country','Country'],['category','Category','select'],['url','Video URL (MP4 / M3U8 / direct media URL)','url'],['videoFile','Upload MP4 from phone (optional)','file','video/mp4'],['logo','Logo','file','image/*'],['enabled','Enabled','checkbox']],
- headlines:[['text','Headline'],['sort','Order','number']],
+ headlines:[['text','Headline'],['sort','Order','number'],['status','Status','select',['pending','published','rejected']]],
  categories:[['name','Name'],['slug','Short code (english, no spaces)'],['sort','Order','number']]};
 const SF={
  'News ticker':[['ticker','Ticker on','checkbox'],['speed','Speed (pixels per second, 30–100)','number']],
@@ -60,7 +60,13 @@ async function show(tab){
  const q=Object.assign(document.createElement('input'),{placeholder:'Search or filter by name, country, category',oninput:draw});
  function draw(){list.innerHTML='';for(const r of rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q.value.toLowerCase()))){
   const d=document.createElement('div');d.className='item';
-  d.innerHTML=`<span>${esc(r.name||r.text)}${r.enabled===false?' (off)':''}</span><button>Edit</button><button class="red">Delete</button>`;
+  d.innerHTML=`<span>${esc(r.name||r.text)}${r.enabled===false?' (off)':''}${r.status?' ['+esc(r.status)+']':''}</span><button>Edit</button><button class="red">Delete</button>`;
+  if(tab==='headlines'&&Array.isArray(r.source_urls)&&r.source_urls.length){
+   const links=document.createElement('small');links.style.cssText='display:block;flex-basis:100%;overflow-wrap:anywhere';
+   links.textContent='উৎস: ';
+   r.source_urls.forEach((src,i)=>{try{const u=new URL(src.url);if(u.protocol!=='https:')return;const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=src.domain||u.hostname;links.append(a);if(i<r.source_urls.length-1)links.append(' · ')}catch{}});
+   d.style.flexWrap='wrap';d.append(links);
+  }
   const [e,x]=d.querySelectorAll('button');e.onclick=()=>edit(r);
   x.onclick=async()=>{if(!confirm('Delete?'))return;const {error}=await db.from(tab).delete().eq('id',r.id);error?alert(error.message):show(tab)};
   list.append(d)}}
