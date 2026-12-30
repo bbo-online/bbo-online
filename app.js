@@ -36,21 +36,49 @@ function render(){
  $('#like').textContent=(favs.includes(cur?.id)?'♥':'♡')+' লাইক';
  document.querySelectorAll('[data-cat]').forEach(b=>b.classList.toggle('on',b.dataset.cat===cat));
 }
+let embedFrame=null;
+function getEmbedUrl(raw){
+ let u;try{u=new URL(raw)}catch{return null}
+ const host=u.hostname.replace(/^www\\./,'').replace(/^m\\./,'');
+ if(host==='youtu.be'){
+  const id=u.pathname.split('/').filter(Boolean)[0];return id?'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&playsinline=1':null;
+ }
+ if(host==='youtube.com'||host==='m.youtube.com'||host==='youtube-nocookie.com'){
+  let id=u.searchParams.get('v');const parts=u.pathname.split('/').filter(Boolean);
+  if(!id&&['embed','shorts','live','v'].includes(parts[0]))id=parts[1];
+  return id?'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&playsinline=1':null;
+ }
+ if(host==='vimeo.com'||host==='player.vimeo.com'){
+  const id=u.pathname.split('/').filter(Boolean).pop();
+  return /^\\d+$/.test(id||'')?'https://player.vimeo.com/video/'+id+'?autoplay=1':null;
+ }
+ if(host.endsWith('facebook.com')||host==='fb.watch')
+  return 'https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(u.href)+'&show_text=0&autoplay=1';
+ return null;
+}
+function clearEmbed(){if(embedFrame){embedFrame.remove();embedFrame=null}$('#player').classList.remove('embed-mode')}
 function play(c){
- cur=c;hls?.destroy();hls=null;v.pause();v.removeAttribute('src');v.load();
+ cur=c;hls?.destroy();hls=null;clearEmbed();v.hidden=false;v.pause();v.removeAttribute('src');v.load();
  $('#title').textContent=c.name;$('#msg').textContent='';$('#ql').innerHTML='<option value="-1">Auto</option>';
- const url=String(c.url||'').trim(),isHls=/\.m3u8(?:$|[?#])/i.test(url);
+ const url=String(c.url||'').trim(),isHls=/\\.m3u8(?:$|[?#])/i.test(url);
  const start=()=>v.play().catch(()=>$('#msg').textContent='চালাতে ⏯ চাপুন');
  if(!url){$('#msg').textContent='ভিডিও লিংক দেওয়া নেই';render();return}
- if(isHls&&window.Hls?.isSupported()){
-  hls=new Hls();hls.loadSource(url);hls.attachMedia(v);
-  hls.on(Hls.Events.MANIFEST_PARSED,()=>{hls.levels.forEach((l,i)=>$('#ql').add(new Option(l.height?l.height+'p':'Level '+(i+1),i)));start()});
-  hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)$('#msg').textContent='এই HLS স্ট্রিম চালানো যাচ্ছে না'});
- }else if(isHls&&v.canPlayType('application/vnd.apple.mpegurl')){
-  v.src=url;v.load();start();
+ const embed=getEmbedUrl(url);
+ if(embed){
+  v.hidden=true;$('#player').classList.add('embed-mode');
+  embedFrame=document.createElement('iframe');embedFrame.src=embed;embedFrame.title=c.name||'ভিডিও';
+  embedFrame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';embedFrame.allowFullscreen=true;
+  embedFrame.referrerPolicy='strict-origin-when-cross-origin';
+  $('#player').insertBefore(embedFrame,$('#player').querySelector('.mark'));
+  $('#ql').disabled=true;
  }else{
-  v.src=url;v.load();start();
-  if(isHls&&!v.canPlayType('application/vnd.apple.mpegurl'))$('#msg').textContent='এই ব্রাউজারে HLS চালানো সমর্থিত নয়';
+  $('#ql').disabled=false;
+  if(isHls&&window.Hls?.isSupported()){
+   hls=new Hls();hls.loadSource(url);hls.attachMedia(v);
+   hls.on(Hls.Events.MANIFEST_PARSED,()=>{hls.levels.forEach((l,i)=>$('#ql').add(new Option(l.height?l.height+'p':'Level '+(i+1),i)));start()});
+   hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)$('#msg').textContent='এই HLS স্ট্রিম চালানো যাচ্ছে না'});
+  }else if(isHls&&v.canPlayType('application/vnd.apple.mpegurl')){v.src=url;v.load();start()}
+  else{v.src=url;v.load();start();if(isHls&&!v.canPlayType('application/vnd.apple.mpegurl'))$('#msg').textContent='এই ব্রাউজারে HLS চালানো সমর্থিত নয়'}
  }
  render();
 }
@@ -76,12 +104,12 @@ $('#q').oninput=render;
 $('#searchBtn').onclick=()=>{render();$('#q').focus()};
 $('#like').onclick=()=>fav(cur?.id);
 $('#all').onclick=()=>{$('#q').value='';pick('')};
-$('#pp').onclick=()=>v.paused?v.play():v.pause();
-$('#mute').onclick=()=>v.muted=!v.muted;
-$('#vol').oninput=e=>{v.volume=e.target.value;v.muted=false};
+$('#pp').onclick=()=>{if(!embedFrame)v.paused?v.play():v.pause()};
+$('#mute').onclick=()=>{if(!embedFrame)v.muted=!v.muted};
+$('#vol').oninput=e=>{if(!embedFrame){v.volume=e.target.value;v.muted=false}};
 v.onvolumechange=()=>$('#mute').textContent=v.muted?'🔇':'🔊';
 v.onplaying=()=>$('#msg').textContent='';
-$('#edge').onclick=()=>{if(hls?.liveSyncPosition)v.currentTime=hls.liveSyncPosition;v.play()};
+$('#edge').onclick=()=>{if(!embedFrame){if(hls?.liveSyncPosition)v.currentTime=hls.liveSyncPosition;v.play()}};
 $('#ql').onchange=e=>{if(hls)hls.currentLevel=+e.target.value};
 v.textTracks.onaddtrack=()=>$('#cc').hidden=false;
 $('#cc').onclick=()=>{const t=v.textTracks[0];t.mode=t.mode==='showing'?'hidden':'showing'};

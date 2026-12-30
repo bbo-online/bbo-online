@@ -36,8 +36,8 @@ All files sit in one folder (no subfolders, no build step).
 - Important: this refresh does NOT generate AI news. Automatic AI headline generation and source verification need a separately deployed secure server function and an AI API key; do not put an AI secret key in app.js or config.js.
 
 ## 5. First use
-1. Admin → Channels → add a channel/video name and either a direct video URL or an authorised https .m3u8 URL. MP4, M3U8/HLS and directly playable media URLs are supported.
-2. To upload from your phone, choose an MP4 file in the optional “Upload MP4” field. Uploads are limited here to 50 MB; Supabase Free storage and bandwidth are limited, so this is not unlimited video hosting.
+1. Admin → Channels → add a channel/video name and either a direct video URL or an authorised https .m3u8 URL. YouTube, Facebook (public/embed-enabled videos), Vimeo, MP4 and M3U8/HLS URLs are supported. Platform privacy, region and embed restrictions may prevent some videos from playing.
+2. To upload from your phone, choose an MP4 file in the optional “Upload MP4” field. Upload size is governed by your Supabase project/storage plan settings. Removing the browser-side 50 MB check does not increase the server-side limit. Supabase Free storage and bandwidth are limited; for larger uploads, configure an external object-storage service such as Cloudflare R2 first.
 2. Admin → Azan → upload a full Azan MP3 (none is included).
 3. On the website tap **আজান চালু করুন** each time you open it.
 
