@@ -10,7 +10,7 @@ const F={
  categories:[['name','Name'],['slug','Short code (english, no spaces)'],['sort','Order','number']]};
 const SF={
  'News ticker':[['ticker','Ticker on','checkbox'],['speed','Speed (pixels per second, 30–100)','number']],
- Azan:[['azan','Azan on','checkbox'],['volume','Volume (0 to 1)','number'],['audio','Azan audio','file','audio/*'],['fajrAudio','Fajr Azan audio (optional)','file','audio/*'],['method','Calculation method','select',['Karachi','MuslimWorldLeague','Egyptian','UmmAlQura','Dubai','Singapore','NorthAmerica']],['madhab','Asr Madhhab','select',['Hanafi','Shafi']]],
+ Azan:[['azan','Azan on','checkbox'],['volume','Volume (0 to 1)','number'],['fajrAudio','Fajr Azan audio','file','audio/*'],['dhuhrAudio','Dhuhr Azan audio','file','audio/*'],['asrAudio','Asr Azan audio','file','audio/*'],['maghribAudio','Maghrib Azan audio','file','audio/*'],['ishaAudio','Isha Azan audio','file','audio/*'],['method','Calculation method','select',['Karachi','MuslimWorldLeague','Egyptian','UmmAlQura','Dubai','Singapore','NorthAmerica']],['madhab','Asr Madhhab','select',['Hanafi','Shafi']]],
  'Logo & website':[['siteName','Website name'],['tagline','Tagline'],['logo','Website logo','file','image/*']]};
 let cats=[];
 const field=([k,label,type='text',opt],val)=>{
